@@ -19,19 +19,20 @@ plugins {
 
 // Apply plugin to classpath when not running  in `buildSrc`.
 if (! file("../buildSrc").exists() && ! file("../build-logic").exists()) {
+    @Suppress("AvoidApplyPluginMethod")
     apply(plugin = "io.syslogic.gpr.maintenance")
 }
 
-val pluginId: String by extra(buildSrc.versions.plugin.id.get())
-val pluginCls: String by extra(buildSrc.versions.plugin.cls.get())
-val pluginGroup: String by extra(buildSrc.versions.plugin.group.get())
-val pluginVersion: String by extra(buildSrc.versions.plugin.version.get())
-val pluginName: String by extra(buildSrc.versions.plugin.name.get())
-val pluginDesc: String by extra(buildSrc.versions.plugin.desc.get())
-val pluginIdentifier: String by extra(buildSrc.versions.plugin.identifier.get())
-val githubHandle: String by extra(buildSrc.versions.github.handle.get())
-val githubEmail: String by extra(buildSrc.versions.github.email.get())
-val githubDev: String by extra(buildSrc.versions.github.dev.get())
+val pluginId: String = buildSrc.versions.plugin.id.get()
+val pluginCls: String = buildSrc.versions.plugin.cls.get()
+val pluginGroup: String = buildSrc.versions.plugin.group.get()
+val pluginVersion: String = buildSrc.versions.plugin.version.get()
+val pluginName: String = buildSrc.versions.plugin.name.get()
+val pluginDesc: String = buildSrc.versions.plugin.desc.get()
+val pluginIdentifier: String = buildSrc.versions.plugin.identifier.get()
+val githubHandle: String = buildSrc.versions.github.handle.get()
+val githubEmail: String = buildSrc.versions.github.email.get()
+val githubDev: String = buildSrc.versions.github.dev.get()
 
 group = pluginGroup
 version = pluginVersion
@@ -53,7 +54,7 @@ dependencies {
     testRuntimeOnly(buildSrc.bundles.junit.runtime)
 
     testImplementation(gradleTestKit())
-    testImplementation(buildSrc.annotations)
+    // testImplementation(buildSrc.annotations)
     testImplementation(project)
 }
 
@@ -82,13 +83,14 @@ tasks.withType<Jar>().configureEach {
 }
 
 // Gradle 9.0 deprecation fix
-val implCls: Configuration by configurations.creating {
+val implCls: Configuration = configurations.create("implCls") {
     extendsFrom(configurations.getByName("implementation"))
     isCanBeResolved = true
 }
 
-val javadocs by tasks.registering(Javadoc::class) {
+val javadocs = tasks.register("javadocs", Javadoc::class) {
     title = "$pluginName $version API"
+    description = ""
     classpath += implCls.asFileTree.filter {it.extension == "jar"}
     destinationDir = project.file("build/javadoc")
     source = sourceSets.main.get().allJava
@@ -102,13 +104,15 @@ val javadocs by tasks.registering(Javadoc::class) {
     }
 }
 
-val javadocJar by tasks.registering(Jar::class) {
+val javadocJar = tasks.register("javadocJar", Jar::class) {
+    description = ""
     from(project.file("build/javadoc"))
     archiveClassifier.set("javadoc")
     dependsOn(javadocs)
 }
 
-val sourcesJar by tasks.registering(Jar::class) {
+val sourcesJar = tasks.register("sourcesJar", Jar::class) {
+    description = ""
     from(sourceSets.main.get().java.srcDirs)
     archiveClassifier.set("sources")
 }
